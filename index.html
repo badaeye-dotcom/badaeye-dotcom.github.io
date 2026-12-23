@@ -210,8 +210,8 @@
     gap:4px;
     background:var(--card);
     border-radius:var(--radius);
-    padding:12px 8px 12px;
-    min-height:170px;
+    padding:12px 8px 16px;
+    justify-content:center;
     box-shadow:0 2px 12px rgb(78 43 122 / .07);
     transition:transform .12s ease-out, box-shadow .18s ease-out, opacity .18s ease-out;
     border:2.5px solid transparent;
@@ -228,15 +228,6 @@
     overflow-wrap:anywhere;
     max-width:100%;
   }
-  .item-kr{
-    font-size:11px;
-    font-weight:600;
-    color:var(--quiet);
-    line-height:1.2;
-    direction:ltr;
-    unicode-bidi:isolate;
-  }
-  .item-kr:empty{display:none}
   .item .tick{
     position:absolute;
     top:8px;inset-inline-end:8px;
@@ -619,7 +610,6 @@
             <text x="60" y="54" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="7.4" font-weight="900" fill="#fff" letter-spacing=".4">BULDAK</text>
           </svg>
           <span class="item-name" data-i18n="item1">Buldak Cup Noodles</span>
-          <span class="item-kr" data-i18n="item1kr">불닭볶음면 큰컵</span>
         </button>
 
         <button class="item" type="button" data-item="kimbap" aria-pressed="false">
@@ -636,7 +626,6 @@
             <ellipse cx="60" cy="56" rx="2.2" ry="1.1" fill="#d9c98f"/>
           </svg>
           <span class="item-name" data-i18n="item2">Tuna Mayo Triangle Kimbap</span>
-          <span class="item-kr" data-i18n="item2kr">참치마요 삼각김밥</span>
         </button>
 
         <button class="item" type="button" data-item="cheese" aria-pressed="false">
@@ -653,7 +642,6 @@
             <path d="M78 44v16M85 40v20" stroke="#ecd98f" stroke-width="2" stroke-linecap="round"/>
           </svg>
           <span class="item-name" data-i18n="item3">Mozzarella / String Cheese</span>
-          <span class="item-kr" data-i18n="item3kr">모짜렐라 / 스트링치즈</span>
         </button>
       </div>
 
