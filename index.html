@@ -81,7 +81,8 @@
     align-items:center;
     gap:7px;
     min-height:44px;
-    padding:0 14px 0 11px;
+    padding-block:0;
+    padding-inline:11px 14px;
     border-radius:999px;
     background:var(--card);
     box-shadow:0 2px 10px rgb(78 43 122 / .10);
@@ -119,28 +120,50 @@
   .lang-menu{
     position:absolute;
     top:64px;
-    right:16px;
-    width:212px;
+    inset-inline-end:16px;
+    width:min(264px, calc(100vw - 32px));
+    max-height:60vh;
+    display:flex;
+    flex-direction:column;
     background:var(--card);
     border-radius:18px;
     box-shadow:0 10px 34px rgb(28 22 38 / .22);
-    padding:6px;
+    padding:8px;
     z-index:70;
     animation:menuIn .16s ease-out;
   }
   @keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+  .lang-search-wrap{position:relative;flex:none;margin-bottom:6px}
+  .lang-search-ico{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--faint);pointer-events:none}
+  .lang-search{
+    width:100%;height:44px;border:0;border-radius:12px;
+    background:var(--fill);color:var(--text);
+    font:inherit;font-size:15px;font-weight:700;
+    padding:0 12px;padding-inline-start:36px;
+    -webkit-appearance:none;appearance:none;
+  }
+  .lang-search::placeholder{color:var(--faint);font-weight:600}
+  .lang-search:focus{outline:2px solid var(--purple);outline-offset:0}
+  .lang-search::-webkit-search-cancel-button{-webkit-appearance:none}
+  .lang-list{
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    display:flex;flex-direction:column;gap:2px;min-height:0;
+  }
   .lang-opt{
-    width:100%;
+    width:100%;flex:none;
     display:flex;align-items:center;gap:10px;
     min-height:46px;
     padding:0 12px;
     border-radius:12px;
     font-size:15px;
     font-weight:700;
-    text-align:left;
+    text-align:start;
   }
-  .lang-opt .flag{font-size:19px;line-height:1}
-  .lang-opt .tick{margin-left:auto;color:var(--purple);font-weight:900}
+  .lang-opt .flag{font-size:19px;line-height:1;flex:none}
+  .lang-opt .lname{min-width:0;overflow-wrap:anywhere}
+  .lang-opt .tick{margin-inline-start:auto;color:var(--purple);font-weight:900;flex:none;visibility:hidden}
+  .lang-opt[aria-selected="true"] .tick{visibility:visible}
+  .lang-empty{margin:12px 8px;font-size:14px;font-weight:700;color:var(--quiet);text-align:center}
   .lang-opt:hover{background:var(--fill)}
   .lang-opt[aria-selected="true"]{background:var(--purple-soft);color:var(--purple-deep)}
   .lang-backdrop{position:fixed;inset:0;z-index:60;background:transparent}
@@ -210,11 +233,13 @@
     font-weight:600;
     color:var(--quiet);
     line-height:1.2;
+    direction:ltr;
+    unicode-bidi:isolate;
   }
   .item-kr:empty{display:none}
   .item .tick{
     position:absolute;
-    top:8px;right:8px;
+    top:8px;inset-inline-end:8px;
     width:26px;height:26px;
     border-radius:50%;
     background:var(--fill);
@@ -438,6 +463,7 @@
     background:#fff;
     display:flex;
     overflow-y:auto;
+    direction:ltr;
   }
   .modal-inner{
     width:100%;
@@ -529,6 +555,13 @@
   .close-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--purple-deep)}
   body.modal-open{overflow:hidden}
 
+  /* ---------- RTL (Arabic) ---------- */
+  html[dir="rtl"] .track{direction:ltr}
+  html[dir="rtl"] .slide{direction:rtl}
+  html[dir="rtl"] .slide-cap{direction:rtl}
+  svg text{direction:ltr}
+  .car-nav{direction:ltr}
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none !important;transition:none !important}
   }
@@ -555,13 +588,13 @@
   </header>
 
   <div class="lang-backdrop" id="langBackdrop" hidden></div>
-  <div class="lang-menu" id="langMenu" role="listbox" aria-label="Language" hidden>
-    <button class="lang-opt" type="button" role="option" data-lang="en" aria-selected="false"><span class="flag">🇺🇸</span><span>English</span><span class="tick">✓</span></button>
-    <button class="lang-opt" type="button" role="option" data-lang="ja" aria-selected="false"><span class="flag">🇯🇵</span><span>日本語</span><span class="tick">✓</span></button>
-    <button class="lang-opt" type="button" role="option" data-lang="zh-CN" aria-selected="false"><span class="flag">🇨🇳</span><span>简体中文</span><span class="tick">✓</span></button>
-    <button class="lang-opt" type="button" role="option" data-lang="zh-TW" aria-selected="false"><span class="flag">🇹🇼</span><span>繁體中文</span><span class="tick">✓</span></button>
-    <button class="lang-opt" type="button" role="option" data-lang="vi" aria-selected="false"><span class="flag">🇻🇳</span><span>Tiếng Việt</span><span class="tick">✓</span></button>
-    <button class="lang-opt" type="button" role="option" data-lang="ko" aria-selected="false"><span class="flag">🇰🇷</span><span>한국어</span><span class="tick">✓</span></button>
+  <div class="lang-menu" id="langMenu" hidden>
+    <div class="lang-search-wrap">
+      <svg class="lang-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input class="lang-search" id="langSearch" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search language" aria-label="Search language">
+    </div>
+    <div class="lang-list" id="langList" role="listbox" aria-label="Language"></div>
+    <p class="lang-empty" id="langEmpty" hidden></p>
   </div>
 
   <main>
@@ -656,7 +689,7 @@
             <defs>
               <clipPath id="cupClip1"><path d="M66 82h110l-12 108a9 9 0 0 1-9 8H87a9 9 0 0 1-9-8L66 82z"/></clipPath>
             </defs>
-            <text x="22" y="34" font-family="Pretendard,system-ui,sans-serif" font-size="12" font-weight="800" fill="#1971c2" data-i18n="s1_hot">Hot water</text>
+            <text x="22" y="34" font-family="Pretendard,system-ui,sans-serif" font-size="12" font-weight="800" fill="#1971c2" data-i18n="s1_hot" data-maxw="120">Hot water</text>
             <!-- steam -->
             <g class="anim-steam" fill="none" stroke="#b9a7d6" stroke-width="3.4" stroke-linecap="round">
               <path d="M104 64c-4-6 4-9 0-15"/>
@@ -694,7 +727,7 @@
             <g>
               <rect x="264" y="40" width="58" height="12" rx="5" fill="#1f1f1f"/>
               <path d="M293 30v-14m0 0l-6 6m6-6l6 6" fill="none" stroke="#6b3fa0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="293" y="72" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="11" font-weight="800" fill="#4e2b7a" data-i18n="s1_lid">Lid off</text>
+              <text x="293" y="72" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="11" font-weight="800" fill="#4e2b7a" data-i18n="s1_lid" data-maxw="96">Lid off</text>
             </g>
             <!-- crush -->
             <g>
@@ -703,14 +736,14 @@
                 <path d="M300 100l-10 9 10 9"/>
                 <path d="M281 96v30" stroke="#6b3fa0" stroke-width="3"/>
               </g>
-              <text x="293" y="142" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="11" font-weight="800" fill="#4e2b7a" data-i18n="s1_crush">Crush noodles</text>
+              <text x="293" y="142" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="11" font-weight="800" fill="#4e2b7a" data-i18n="s1_crush" data-maxw="96">Crush noodles</text>
             </g>
             <!-- kimbap + sauce -->
             <g>
               <path d="M281 158c3 0 5 2 6 4l12 21c2 4-1 8-5 8h-25c-4 0-7-4-5-8l12-21c1-2 3-4 5-4z" fill="#fffdf4" stroke="#1e3a2b" stroke-width="2"/>
               <path d="M273 183h16c2 3 1 6-2 6h-12c-3 0-4-3-2-6z" fill="#1e3a2b"/>
               <circle cx="294" cy="162" r="6" fill="#e03131"/>
-              <text x="293" y="208" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="11" font-weight="800" fill="#4e2b7a" data-i18n="s1_kimbap">Kimbap + sauce</text>
+              <text x="293" y="208" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="11" font-weight="800" fill="#4e2b7a" data-i18n="s1_kimbap" data-maxw="104">Kimbap + sauce</text>
             </g>
           </svg>
           <p class="slide-cap" data-i18n="s1cap">Crush noodles, add kimbap &amp; sauce, pour hot water to 50%.</p>
@@ -754,7 +787,7 @@
                 <rect x="1" y="6" width="18" height="5" rx="2.5" fill="#fff"/>
                 <line x1="0" y1="18" x2="20" y2="0" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
               </g>
-              <text x="279" y="36" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="15" font-weight="900" fill="#fff" letter-spacing=".5">NO LID</text>
+              <text x="280" y="36" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="15" font-weight="900" fill="#fff" letter-spacing=".5" data-i18n="noLid" data-maxw="84">NO LID</text>
             </g>
           </svg>
           <p class="slide-cap" data-i18n="s2cap">Microwave 3 minutes — no lid.</p>
@@ -763,7 +796,7 @@
         <!-- STEP 3 -->
         <article class="slide" data-step="2">
           <svg class="slide-art" viewBox="0 0 340 230" aria-hidden="true">
-            <text x="22" y="34" font-family="Pretendard,system-ui,sans-serif" font-size="12" font-weight="800" fill="#b88a00" data-i18n="s3_cheese">Add cheese</text>
+            <text x="22" y="34" font-family="Pretendard,system-ui,sans-serif" font-size="12" font-weight="800" fill="#b88a00" data-i18n="s3_cheese" data-maxw="110">Add cheese</text>
             <!-- falling cheese cubes -->
             <g class="anim-cheese">
               <rect x="44" y="44" width="17" height="17" rx="4" fill="#ffd43b" stroke="#f0b400" stroke-width="2"/>
@@ -799,7 +832,7 @@
               <circle cx="304" cy="132" r="17" fill="#2f9e44" stroke="#fff" stroke-width="4"/>
               <path d="M296 132l6 6 10-11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
             </g>
-            <text x="250" y="222" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="12" font-weight="800" fill="#2f9e44" data-i18n="s3_done">Done</text>
+            <text x="250" y="222" text-anchor="middle" font-family="Pretendard,system-ui,sans-serif" font-size="12" font-weight="800" fill="#2f9e44" data-i18n="s3_done" data-maxw="130">Done</text>
           </svg>
           <p class="slide-cap" data-i18n="s3cap">Add cheese, microwave 2 more minutes. Done!</p>
         </article>
@@ -831,7 +864,7 @@
 </div>
 
 <!-- Show Staff Korean card -->
-<div class="modal" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+<div class="modal" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" lang="ko" dir="ltr" hidden>
   <div class="modal-inner">
     <p class="modal-hint" data-i18n="modalHint">Show this screen to a staff member</p>
     <h2 class="modal-title" id="modalTitle">이 상품 3개 어디 있나요?</h2>
@@ -880,82 +913,11 @@
       s2cap:"Microwave 3 minutes — no lid.",
       s3cap:"Add cheese, microwave 2 more minutes. Done!",
       s1_hot:"Hot water", s1_lid:"Lid off", s1_crush:"Crush noodles", s1_kimbap:"Kimbap + sauce",
-      s3_cheese:"Add cheese", s3_done:"Done",
+      s3_cheese:"Add cheese", s3_done:"Done", noLid:"NO LID",
       warn1:"Remove ALL lid & foil", warn2:"Check microwave-safe cup",
       modalHint:"Show this screen to a staff member",
-      prev:"Previous step", next:"Next step", dot1:"Step 1", dot2:"Step 2", dot3:"Step 3"
-    },
-    "ja": {
-      dish:"ブルダック ツナマヨ リゾット", spicy:"激辛", time5:"5分", mwok:"電子レンジOK",
-      sec1:"1. この3つを取る",
-      item1:"ブルダック炒め麺 大カップ", item1kr:"불닭볶음면 큰컵",
-      item2:"ツナマヨ三角おにぎり", item2kr:"참치마요 삼각김밥",
-      item3:"モッツァレラ / ストリングチーズ", item3kr:"모짜렐라 / 스트링치즈",
-      estLabel:"目安合計", estPrice:"約 ₩5,000", estNote:"店舗により価格が異なります",
-      showStaff:"店員に見せる",
-      sec2:"2. 3ステップ調理法", pill1:"準備", pill2:"レンジ", pill3:"チーズ",
-      s1cap:"麺を砕いておにぎり・ソースを入れ、お湯を50%ラインまで注ぐ。",
-      s2cap:"ふたを外して電子レンジで3分。",
-      s3cap:"チーズを加えて2分加熱、混ぜたら完成!",
-      s1_hot:"お湯", s1_lid:"ふたを外す", s1_crush:"麺を砕く", s1_kimbap:"おにぎり+ソース",
-      s3_cheese:"チーズを加える", s3_done:"完成",
-      warn1:"ふた・アルミを全部外す", warn2:"電子レンジ対応カップを確認",
-      modalHint:"この画面を店員に見せてください",
-      prev:"前のステップ", next:"次のステップ", dot1:"ステップ1", dot2:"ステップ2", dot3:"ステップ3"
-    },
-    "zh-CN": {
-      dish:"火鸡面 金枪鱼蛋黄酱烩饭", spicy:"特辣", time5:"5分钟", mwok:"可微波",
-      sec1:"1. 拿这3样",
-      item1:"火鸡面 大杯面", item1kr:"불닭볶음면 큰컵",
-      item2:"金枪鱼蛋黄酱三角饭团", item2kr:"참치마요 삼각김밥",
-      item3:"马苏里拉 / 芝士条", item3kr:"모짜렐라 / 스트링치즈",
-      estLabel:"预计总价", estPrice:"约 ₩5,000", estNote:"价格因门店而异",
-      showStaff:"给店员看",
-      sec2:"2. 三步做法", pill1:"准备", pill2:"微波", pill3:"芝士",
-      s1cap:"捏碎面条，放入饭团和酱料，加热水到50%线。",
-      s2cap:"不加盖，微波炉加热3分钟。",
-      s3cap:"加入芝士，再微波2分钟，拌匀开吃!",
-      s1_hot:"热水", s1_lid:"取下盖子", s1_crush:"捏碎面条", s1_kimbap:"饭团+酱料",
-      s3_cheese:"加入芝士", s3_done:"完成",
-      warn1:"取下全部盖子与锡纸", warn2:"确认杯子可微波",
-      modalHint:"请把这一屏给店员看",
-      prev:"上一步", next:"下一步", dot1:"步骤1", dot2:"步骤2", dot3:"步骤3"
-    },
-    "zh-TW": {
-      dish:"火雞麵 鮪魚蛋黃醬燉飯", spicy:"特辣", time5:"5分鐘", mwok:"可微波",
-      sec1:"1. 拿這3樣",
-      item1:"火雞麵 大杯麵", item1kr:"불닭볶음면 큰컵",
-      item2:"鮪魚蛋黃醬三角飯糰", item2kr:"참치마요 삼각김밥",
-      item3:"莫札瑞拉 / 起司條", item3kr:"모짜렐라 / 스트링치즈",
-      estLabel:"預估總價", estPrice:"約 ₩5,000", estNote:"價格依門市而異",
-      showStaff:"給店員看",
-      sec2:"2. 三步驟料理", pill1:"準備", pill2:"微波", pill3:"起司",
-      s1cap:"捏碎麵條，放上飯糰與醬料，加熱水至50%線。",
-      s2cap:"不加蓋，微波3分鐘。",
-      s3cap:"加入起司，再微波2分鐘，拌勻即可!",
-      s1_hot:"熱水", s1_lid:"取下蓋子", s1_crush:"捏碎麵條", s1_kimbap:"飯糰+醬料",
-      s3_cheese:"加入起司", s3_done:"完成",
-      warn1:"取下全部蓋子與鋁箔", warn2:"確認杯身可微波",
-      modalHint:"請把這一頁給店員看",
-      prev:"上一步", next:"下一步", dot1:"步驟1", dot2:"步驟2", dot3:"步驟3"
-    },
-    "vi": {
-      dish:"Mì Buldak Cơm Ý Cá Ngừ Mayo", spicy:"Cay", time5:"5 phút", mwok:"Dùng lò vi sóng",
-      sec1:"1. Lấy 3 món này",
-      item1:"Mì Buldak cốc lớn", item1kr:"불닭볶음면 큰컵",
-      item2:"Cơm nắm tam giác cá ngừ mayo", item2kr:"참치마요 삼각김밥",
-      item3:"Phô mai Mozzarella / thanh phô mai", item3kr:"모짜렐라 / 스트링치즈",
-      estLabel:"Tổng giá ước tính", estPrice:"Khoảng ₩5,000", estNote:"Giá có thể khác tùy cửa hàng",
-      showStaff:"Cho nhân viên xem",
-      sec2:"2. Nấu trong 3 bước", pill1:"Chuẩn bị", pill2:"Vi sóng", pill3:"Phô mai",
-      s1cap:"Bóp vụn mì, cho cơm nắm & sốt vào, đổ nước nóng đến vạch 50%.",
-      s2cap:"Không đậy nắp, quay lò vi sóng 3 phút.",
-      s3cap:"Thêm phô mai, quay thêm 2 phút, trộn đều là xong!",
-      s1_hot:"Nước nóng", s1_lid:"Mở nắp", s1_crush:"Bóp vụn mì", s1_kimbap:"Cơm nắm + sốt",
-      s3_cheese:"Thêm phô mai", s3_done:"Xong",
-      warn1:"Bỏ hết nắp & giấy bạc", warn2:"Kiểm tra cốc dùng được lò vi sóng",
-      modalHint:"Đưa màn hình này cho nhân viên xem",
-      prev:"Bước trước", next:"Bước sau", dot1:"Bước 1", dot2:"Bước 2", dot3:"Bước 3"
+      prev:"Previous step", next:"Next step", dot1:"Step 1", dot2:"Step 2", dot3:"Step 3",
+      searchPh:"Search language", noRes:"No match"
     },
     "ko": {
       dish:"불닭 참치마요 리조또", spicy:"매운맛", time5:"5분", mwok:"전자레인지 OK",
@@ -970,17 +932,503 @@
       s2cap:"뚜껑 없이 전자레인지 3분.",
       s3cap:"치즈를 올리고 2분 더 돌린 뒤 섞으면 완성!",
       s1_hot:"뜨거운 물", s1_lid:"뚜껑 제거", s1_crush:"면 부수기", s1_kimbap:"김밥+소스",
-      s3_cheese:"치즈 추가", s3_done:"완성",
+      s3_cheese:"치즈 추가", s3_done:"완성", noLid:"뚜껑 없이",
       warn1:"뚜껑·호일 전부 제거", warn2:"전자레인지용 컵 확인",
       modalHint:"직원에게 이 화면을 보여주세요",
-      prev:"이전 단계", next:"다음 단계", dot1:"1단계", dot2:"2단계", dot3:"3단계"
+      prev:"이전 단계", next:"다음 단계", dot1:"1단계", dot2:"2단계", dot3:"3단계",
+      searchPh:"언어 검색", noRes:"검색 결과 없음"
+    },
+    "ja": {
+      dish:"ブルダック ツナマヨ リゾット", spicy:"激辛", time5:"5分", mwok:"電子レンジOK",
+      sec1:"1. この3つを取る",
+      item1:"ブルダック炒め麺 大カップ", item1kr:"불닭볶음면 큰컵",
+      item2:"ツナマヨ三角おにぎり", item2kr:"참치마요 삼각김밥",
+      item3:"モッツァレラ / ストリングチーズ", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"目安合計", estPrice:"約 ₩5,000", estNote:"店舗により価格が異なります",
+      showStaff:"店員に見せる",
+      sec2:"2. 3ステップ調理法", pill1:"準備", pill2:"レンジ", pill3:"チーズ",
+      s1cap:"麺を砕いておにぎり・ソースを入れ、お湯を50%ラインまで注ぐ。",
+      s2cap:"ふたを外して電子レンジで3分。",
+      s3cap:"チーズを加えて2分加熱、混ぜたら完成!",
+      s1_hot:"お湯", s1_lid:"ふたを外す", s1_crush:"麺を砕く", s1_kimbap:"おにぎり+ソース",
+      s3_cheese:"チーズを加える", s3_done:"完成", noLid:"ふた無し",
+      warn1:"ふた・アルミを全部外す", warn2:"電子レンジ対応カップを確認",
+      modalHint:"この画面を店員に見せてください",
+      prev:"前のステップ", next:"次のステップ", dot1:"ステップ1", dot2:"ステップ2", dot3:"ステップ3",
+      searchPh:"言語を検索", noRes:"該当なし"
+    },
+    "zh-CN": {
+      dish:"火鸡面 金枪鱼蛋黄酱烩饭", spicy:"特辣", time5:"5分钟", mwok:"可微波",
+      sec1:"1. 拿这3样",
+      item1:"火鸡面 大杯面", item1kr:"불닭볶음면 큰컵",
+      item2:"金枪鱼蛋黄酱三角饭团", item2kr:"참치마요 삼각김밥",
+      item3:"马苏里拉 / 芝士条", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"预计总价", estPrice:"约 ₩5,000", estNote:"价格因门店而异",
+      showStaff:"给店员看",
+      sec2:"2. 三步做法", pill1:"准备", pill2:"微波", pill3:"芝士",
+      s1cap:"捏碎面条，放入饭团和酱料，加热水到50%线。",
+      s2cap:"不加盖，微波炉加热3分钟。",
+      s3cap:"加入芝士，再微波2分钟，拌匀开吃!",
+      s1_hot:"热水", s1_lid:"取下盖子", s1_crush:"捏碎面条", s1_kimbap:"饭团+酱料",
+      s3_cheese:"加入芝士", s3_done:"完成", noLid:"不加盖",
+      warn1:"取下全部盖子与锡纸", warn2:"确认杯子可微波",
+      modalHint:"请把这一屏给店员看",
+      prev:"上一步", next:"下一步", dot1:"步骤1", dot2:"步骤2", dot3:"步骤3",
+      searchPh:"搜索语言", noRes:"无匹配"
+    },
+    "zh-TW": {
+      dish:"火雞麵 鮪魚蛋黃醬燉飯", spicy:"特辣", time5:"5分鐘", mwok:"可微波",
+      sec1:"1. 拿這3樣",
+      item1:"火雞麵 大杯麵", item1kr:"불닭볶음면 큰컵",
+      item2:"鮪魚蛋黃醬三角飯糰", item2kr:"참치마요 삼각김밥",
+      item3:"莫札瑞拉 / 起司條", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"預估總價", estPrice:"約 ₩5,000", estNote:"價格依門市而異",
+      showStaff:"給店員看",
+      sec2:"2. 三步驟料理", pill1:"準備", pill2:"微波", pill3:"起司",
+      s1cap:"捏碎麵條，放上飯糰與醬料，加熱水至50%線。",
+      s2cap:"不加蓋，微波3分鐘。",
+      s3cap:"加入起司，再微波2分鐘，拌勻即可!",
+      s1_hot:"熱水", s1_lid:"取下蓋子", s1_crush:"捏碎麵條", s1_kimbap:"飯糰+醬料",
+      s3_cheese:"加入起司", s3_done:"完成", noLid:"不加蓋",
+      warn1:"取下全部蓋子與鋁箔", warn2:"確認杯身可微波",
+      modalHint:"請把這一頁給店員看",
+      prev:"上一步", next:"下一步", dot1:"步驟1", dot2:"步驟2", dot3:"步驟3",
+      searchPh:"搜尋語言", noRes:"沒有符合"
+    },
+    "vi": {
+      dish:"Mì Buldak Cơm Ý Cá Ngừ Mayo", spicy:"Cay", time5:"5 phút", mwok:"Dùng lò vi sóng",
+      sec1:"1. Lấy 3 món này",
+      item1:"Mì Buldak cốc lớn", item1kr:"불닭볶음면 큰컵",
+      item2:"Cơm nắm tam giác cá ngừ mayo", item2kr:"참치마요 삼각김밥",
+      item3:"Phô mai Mozzarella / thanh phô mai", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Tổng giá ước tính", estPrice:"Khoảng ₩5,000", estNote:"Giá có thể khác tùy cửa hàng",
+      showStaff:"Cho nhân viên xem",
+      sec2:"2. Nấu trong 3 bước", pill1:"Chuẩn bị", pill2:"Vi sóng", pill3:"Phô mai",
+      s1cap:"Bóp vụn mì, cho cơm nắm & sốt vào, đổ nước nóng đến vạch 50%.",
+      s2cap:"Không đậy nắp, quay lò vi sóng 3 phút.",
+      s3cap:"Thêm phô mai, quay thêm 2 phút, trộn đều là xong!",
+      s1_hot:"Nước nóng", s1_lid:"Mở nắp", s1_crush:"Bóp vụn mì", s1_kimbap:"Cơm nắm + sốt",
+      s3_cheese:"Thêm phô mai", s3_done:"Xong", noLid:"KHÔNG NẮP",
+      warn1:"Bỏ hết nắp & giấy bạc", warn2:"Kiểm tra cốc dùng được lò vi sóng",
+      modalHint:"Đưa màn hình này cho nhân viên xem",
+      prev:"Bước trước", next:"Bước sau", dot1:"Bước 1", dot2:"Bước 2", dot3:"Bước 3",
+      searchPh:"Tìm ngôn ngữ", noRes:"Không tìm thấy"
+    },
+    "tl": {
+      dish:"Buldak Tuna Mayo Risotto", spicy:"Maanghang", time5:"5 min", mwok:"Puwede sa microwave",
+      sec1:"1. Kunin ang 3 ito",
+      item1:"Buldak Cup Noodles (malaki)", item1kr:"불닭볶음면 큰컵",
+      item2:"Tuna Mayo Triangle Kimbap", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / String Cheese", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Tinatayang kabuuan", estPrice:"Mga ₩5,000", estNote:"Nag-iiba ang presyo sa bawat tindahan",
+      showStaff:"Ipakita sa staff",
+      sec2:"2. 3-Hakbang na Paraan", pill1:"Ihanda", pill2:"Microwave", pill3:"Keso",
+      s1cap:"Durugin ang noodles, ilagay ang kimbap at sarsa, buhusan ng mainit na tubig hanggang 50%.",
+      s2cap:"I-microwave nang 3 minuto — walang takip.",
+      s3cap:"Lagyan ng keso, i-microwave pa ng 2 minuto. Tapos na!",
+      s1_hot:"Mainit na tubig", s1_lid:"Alisin ang takip", s1_crush:"Durugin noodles", s1_kimbap:"Kimbap + sarsa",
+      s3_cheese:"Lagyan ng keso", s3_done:"Tapos", noLid:"WALANG TAKIP",
+      warn1:"Alisin LAHAT ng takip at foil", warn2:"Siguraduhing microwave-safe ang cup",
+      modalHint:"Ipakita ang screen na ito sa staff",
+      prev:"Nakaraang hakbang", next:"Susunod na hakbang", dot1:"Hakbang 1", dot2:"Hakbang 2", dot3:"Hakbang 3",
+      searchPh:"Maghanap ng wika", noRes:"Walang tugma"
+    },
+    "id": {
+      dish:"Risotto Buldak Tuna Mayo", spicy:"Pedas", time5:"5 menit", mwok:"Bisa pakai microwave",
+      sec1:"1. Ambil 3 ini",
+      item1:"Mie Buldak cup besar", item1kr:"불닭볶음면 큰컵",
+      item2:"Kimbap segitiga tuna mayo", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Keju string", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Perkiraan total", estPrice:"Sekitar ₩5,000", estNote:"Harga berbeda tiap toko",
+      showStaff:"Tunjukkan ke staf",
+      sec2:"2. Resep 3 langkah", pill1:"Siapkan", pill2:"Microwave", pill3:"Keju",
+      s1cap:"Remukkan mie, masukkan kimbap & saus, tuang air panas sampai garis 50%.",
+      s2cap:"Microwave 3 menit — tanpa tutup.",
+      s3cap:"Tambahkan keju, microwave 2 menit lagi. Selesai!",
+      s1_hot:"Air panas", s1_lid:"Lepas tutup", s1_crush:"Remukkan mie", s1_kimbap:"Kimbap + saus",
+      s3_cheese:"Tambahkan keju", s3_done:"Selesai", noLid:"TANPA TUTUP",
+      warn1:"Lepas SEMUA tutup & aluminium foil", warn2:"Pastikan cup aman untuk microwave",
+      modalHint:"Tunjukkan layar ini ke staf",
+      prev:"Langkah sebelumnya", next:"Langkah berikutnya", dot1:"Langkah 1", dot2:"Langkah 2", dot3:"Langkah 3",
+      searchPh:"Cari bahasa", noRes:"Tidak ditemukan"
+    },
+    "ms": {
+      dish:"Risotto Buldak Tuna Mayo", spicy:"Pedas", time5:"5 minit", mwok:"Boleh guna microwave",
+      sec1:"1. Ambil 3 ini",
+      item1:"Mi Buldak cawan besar", item1kr:"불닭볶음면 큰컵",
+      item2:"Kimbap segi tiga tuna mayo", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Keju tali", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Anggaran jumlah", estPrice:"Sekitar ₩5,000", estNote:"Harga berbeza mengikut kedai",
+      showStaff:"Tunjuk kepada staf",
+      sec2:"2. Resipi 3 langkah", pill1:"Sediakan", pill2:"Microwave", pill3:"Keju",
+      s1cap:"Hancurkan mi, masukkan kimbap & sos, tuang air panas hingga garis 50%.",
+      s2cap:"Microwave 3 minit — tanpa penutup.",
+      s3cap:"Tambah keju, microwave 2 minit lagi. Siap!",
+      s1_hot:"Air panas", s1_lid:"Buka penutup", s1_crush:"Hancurkan mi", s1_kimbap:"Kimbap + sos",
+      s3_cheese:"Tambah keju", s3_done:"Siap", noLid:"TANPA PENUTUP",
+      warn1:"Buka SEMUA penutup & kerajang", warn2:"Pastikan cawan sesuai untuk microwave",
+      modalHint:"Tunjukkan skrin ini kepada staf",
+      prev:"Langkah sebelumnya", next:"Langkah seterusnya", dot1:"Langkah 1", dot2:"Langkah 2", dot3:"Langkah 3",
+      searchPh:"Cari bahasa", noRes:"Tiada padanan"
+    },
+    "th": {
+      dish:"บูลดัก ทูน่าไมโย ริซอตโต้", spicy:"เผ็ด", time5:"5 นาที", mwok:"ไมโครเวฟได้",
+      sec1:"1. หยิบ 3 อย่างนี้",
+      item1:"บะหมี่บูลดักถ้วยใหญ่", item1kr:"불닭볶음면 큰컵",
+      item2:"ข้าวปั้นสามเหลี่ยม ทูน่าไมโย", item2kr:"참치마요 삼각김밥",
+      item3:"มอสซาเรลลา / ชีสเส้น", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"ราคารวมโดยประมาณ", estPrice:"ประมาณ ₩5,000", estNote:"ราคาอาจต่างกันตามสาขา",
+      showStaff:"ให้พนักงานดู",
+      sec2:"2. วิธีทำ 3 ขั้นตอน", pill1:"เตรียม", pill2:"ไมโครเวฟ", pill3:"ชีส",
+      s1cap:"บีบเส้นให้แตก ใส่ข้าวปั้นกับซอส เทน้ำร้อนถึงขีด 50%",
+      s2cap:"ไมโครเวฟ 3 นาที – ไม่ต้องปิดฝา",
+      s3cap:"ใส่ชีส ไมโครเวฟเพิ่ม 2 นาที เสร็จแล้ว!",
+      s1_hot:"น้ำร้อน", s1_lid:"เปิดฝาออก", s1_crush:"บีบเส้น", s1_kimbap:"ข้าวปั้น+ซอส",
+      s3_cheese:"ใส่ชีส", s3_done:"เสร็จแล้ว", noLid:"ห้ามปิดฝา",
+      warn1:"ลอกฝาและฟอยล์ออกให้หมด", warn2:"เช็กว่าถ้วยใช้ไมโครเวฟได้",
+      modalHint:"ให้พนักงานดูหน้านี้",
+      prev:"ขั้นตอนก่อนหน้า", next:"ขั้นตอนถัดไป", dot1:"ขั้นตอน 1", dot2:"ขั้นตอน 2", dot3:"ขั้นตอน 3",
+      searchPh:"ค้นหาภาษา", noRes:"ไม่พบภาษา"
+    },
+    "hi": {
+      dish:"बुलडक टूना मेयो रिज़ोटो", spicy:"तीखा", time5:"5 मिनट", mwok:"माइक्रोवेव में बनेगा",
+      sec1:"1. ये 3 चीज़ें लें",
+      item1:"बुलडक कप नूडल्स (बड़ा कप)", item1kr:"불닭볶음면 큰컵",
+      item2:"टूना मेयो त्रिकोण किम्बैप", item2kr:"참치마요 삼각김밥",
+      item3:"मोज़रेला / स्ट्रिंग चीज़", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"अनुमानित कुल", estPrice:"लगभग ₩5,000", estNote:"दुकान के अनुसार कीमत अलग हो सकती है",
+      showStaff:"स्टाफ़ को दिखाएँ",
+      sec2:"2. 3-स्टेप बनाने का तरीका", pill1:"तैयारी", pill2:"माइक्रोवेव", pill3:"चीज़",
+      s1cap:"नूडल्स तोड़ें, किम्बैप और सॉस डालें, 50% लाइन तक गर्म पानी डालें।",
+      s2cap:"ढक्कन हटाकर 3 मिनट माइक्रोवेव करें।",
+      s3cap:"चीज़ डालें, 2 मिनट और माइक्रोवेव करें। तैयार!",
+      s1_hot:"गर्म पानी", s1_lid:"ढक्कन हटाएँ", s1_crush:"नूडल्स तोड़ें", s1_kimbap:"किम्बैप + सॉस",
+      s3_cheese:"चीज़ डालें", s3_done:"तैयार", noLid:"ढक्कन नहीं",
+      warn1:"ढक्कन और फ़ॉइल पूरी तरह हटाएँ", warn2:"देखें कप माइक्रोवेव-सेफ़ हो",
+      modalHint:"यह स्क्रीन स्टाफ़ को दिखाएँ",
+      prev:"पिछला स्टेप", next:"अगला स्टेप", dot1:"स्टेप 1", dot2:"स्टेप 2", dot3:"स्टेप 3",
+      searchPh:"भाषा खोजें", noRes:"कोई मेल नहीं"
+    },
+    "my": {
+      dish:"ဘူလ်ဒက် တူနာ မေယိုနေး ရီဇိုတို", spicy:"စပ်တယ်", time5:"၅ မိနစ်", mwok:"မိုက်ခရိုဝေ့ဖ် သုံးလို့ရ",
+      sec1:"၁။ ဒီ ၃ ခု ယူပါ",
+      item1:"ဘူလ်ဒက် ခွက်ခေါက်ဆွဲ အကြီး", item1kr:"불닭볶음면 큰컵",
+      item2:"တူနာ မေယိုနေး တြိဂံ ကင်ဘပ်", item2kr:"참치마요 삼각김밥",
+      item3:"မော့ဇရဲလာ / ဒိန်ခဲချောင်း", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"ခန့်မှန်း စုစုပေါင်း", estPrice:"ခန့်မှန်း ₩5,000", estNote:"ဆိုင်အလိုက် ဈေးနှုန်း ကွာခြားနိုင်သည်",
+      showStaff:"ဝန်ထမ်းကို ပြပါ",
+      sec2:"၂။ အဆင့် ၃ ဆင့် ချက်နည်း", pill1:"ပြင်ဆင်", pill2:"မိုက်ခရိုဝေ့ဖ်", pill3:"ဒိန်ခဲ",
+      s1cap:"ခေါက်ဆွဲကို ချေပါ၊ ကင်ဘပ်နဲ့ ငံပြာရည် ထည့်ပါ၊ ရေနွေးကို ၅၀% မျဉ်းအထိ လောင်းပါ။",
+      s2cap:"အဖုံးမပါဘဲ မိုက်ခရိုဝေ့ဖ် ၃ မိနစ်။",
+      s3cap:"ဒိန်ခဲထည့်ပြီး နောက်ထပ် ၂ မိနစ် မိုက်ခရိုဝေ့ဖ်လုပ်ပါ။ ပြီးပါပြီ!",
+      s1_hot:"ရေနွေး", s1_lid:"အဖုံးဖွင့်", s1_crush:"ခေါက်ဆွဲချေ", s1_kimbap:"ကင်ဘပ် + ငံပြာရည်",
+      s3_cheese:"ဒိန်ခဲထည့်", s3_done:"ပြီးပါပြီ", noLid:"အဖုံးမပါ",
+      warn1:"အဖုံးနဲ့ သတ္တုပြားအားလုံး လွှားပါ", warn2:"မိုက်ခရိုဝေ့ဖ်သုံးရဲတဲ့ ခွက်ဖြစ်ကြောင်း စစ်ပါ",
+      modalHint:"ဒီစာမျက်နှာကို ဝန်ထမ်းကို ပြပါ",
+      prev:"ယခင်အဆင့်", next:"နောက်အဆင့်", dot1:"အဆင့် ၁", dot2:"အဆင့် ၂", dot3:"အဆင့် ၃",
+      searchPh:"ဘာသာစကား ရှာပါ", noRes:"မတွေ့ပါ"
+    },
+    "km": {
+      dish:"ប៊ុលដាក់ ធូណា ម៉ាយ៉ូ រីសូតូ", spicy:"ហឹរ", time5:"5 នាទី", mwok:"អាចប្រើមីក្រូវ៉េវ",
+      sec1:"1. យក ៣ នេះ",
+      item1:"មីប៊ុលដាក់ កែវធំ", item1kr:"불닭볶음면 큰컵",
+      item2:"គីមបាបត្រីកោណ ធូណាម៉ាយ៉ូ", item2kr:"참치마요 삼각김밥",
+      item3:"ម៉ូសារ៉េឡា / ឈីសខ្សែ", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"សរុបប៉ាន់ស្មាន", estPrice:"ប្រហែល ₩5,000", estNote:"តម្លៃអាចខុសគ្នាតាមហាង",
+      showStaff:"បង្ហាញបុគ្គលិក",
+      sec2:"2. រូបមន្ត ៣ ជំហាន", pill1:"ត្រៀម", pill2:"មីក្រូវ៉េវ", pill3:"ឈីស",
+      s1cap:"បំបាក់មី ដាក់គីមបាបនិងទឹកជ្រលក់ ចាក់ទឹកក្តៅដល់បន្ទាត់ 50%។",
+      s2cap:"ដាក់មីក្រូវ៉េវ ៣ នាទី — គ្មានគម្រប។",
+      s3cap:"ដាក់ឈីស មីក្រូវ៉េវបន្ថែម ២ នាទី។ រួចរាល់!",
+      s1_hot:"ទឹកក្តៅ", s1_lid:"បើកគម្រប", s1_crush:"បំបាក់មី", s1_kimbap:"គីមបាប + ទឹកជ្រលក់",
+      s3_cheese:"ដាក់ឈីស", s3_done:"រួចរាល់", noLid:"គ្មានគម្រប",
+      warn1:"ដោះគម្រប និងស្ពាន់ទាំងអស់", warn2:"ពិនិត្យថាកែវប្រើមីក្រូវ៉េវបាន",
+      modalHint:"បង្ហាញអេក្រង់នេះដល់បុគ្គលិក",
+      prev:"ជំហានមុន", next:"ជំហានបន្ទាប់", dot1:"ជំហាន 1", dot2:"ជំហាន 2", dot3:"ជំហាន 3",
+      searchPh:"ស្វែងរកភាសា", noRes:"រកមិនឃើញ"
+    },
+    "mn": {
+      dish:"Булдак туна майо ризотто", spicy:"Халуун ногоотой", time5:"5 минут", mwok:"Микроволновк болно",
+      sec1:"1. Эдгээр 3-ыг ав",
+      item1:"Булдак аяга гоймон (том)", item1kr:"불닭볶음면 큰컵",
+      item2:"Туна майонезтай гурвалжин кимбап", item2kr:"참치마요 삼각김밥",
+      item3:"Моцарелла / Утас бяслаг", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Ойролцоо нийт", estPrice:"Ойролцоогоор ₩5,000", estNote:"Үнэ дэлгүүрээс хамаарч өөр",
+      showStaff:"Ажилтанд харуулах",
+      sec2:"2. 3 шаттай жор", pill1:"Бэлтгэл", pill2:"Микроволновк", pill3:"Бяслаг",
+      s1cap:"Гоймоныг хагалж, кимбап, соусыг хийгээд халуун усыг 50% хүртэл хий.",
+      s2cap:"Таглаагүйгээр микроволновк 3 минут.",
+      s3cap:"Бяслаг нэмээд 2 минут микроволновк хий. Бэлэн!",
+      s1_hot:"Халуун ус", s1_lid:"Таглааг авах", s1_crush:"Гоймон хагалах", s1_kimbap:"Кимбап + соус",
+      s3_cheese:"Бяслаг нэмэх", s3_done:"Бэлэн", noLid:"ТАГЛААГҮЙ",
+      warn1:"Таглаа, тугалган цаасыг бүгдийг ав", warn2:"Аяга нь микроволновкод тохирох эсэхийг шалга",
+      modalHint:"Энэ дэлгэцийг ажилтанд харуулна уу",
+      prev:"Өмнөх шат", next:"Дараагийн шат", dot1:"1-р шат", dot2:"2-р шат", dot3:"3-р шат",
+      searchPh:"Хэл хайх", noRes:"Тохирох хэл алга"
+    },
+    "uz": {
+      dish:"Buldak tuna mayo risotto", spicy:"Achchiq", time5:"5 daqiqa", mwok:"Mikroto'lqin OK",
+      sec1:"1. Shu 3 tasini oling",
+      item1:"Buldak stakan lapshasi (katta)", item1kr:"불닭볶음면 큰컵",
+      item2:"Tuna mayonezli uchburchak kimbap", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Pishloq tayoqchasi", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Taxminiy jami", estPrice:"Taxminan ₩5,000", estNote:"Narx do'konga qarab farq qiladi",
+      showStaff:"Xodimga ko'rsatish",
+      sec2:"2. 3 bosqichli retsept", pill1:"Tayyorlash", pill2:"Mikroto'lqin", pill3:"Pishloq",
+      s1cap:"Lapshani sindiring, kimbap va sousni soling, 50% chizig'igacha issiq suv quying.",
+      s2cap:"Qopqoqsiz mikroto'lqinli pechda 3 daqiqa.",
+      s3cap:"Pishloq qo'shing, yana 2 daqiqa qizdiring. Tayyor!",
+      s1_hot:"Issiq suv", s1_lid:"Qopqoqni ochish", s1_crush:"Lapshani sindirish", s1_kimbap:"Kimbap + sous",
+      s3_cheese:"Pishloq qo'shish", s3_done:"Tayyor", noLid:"QOPQOQSIZ",
+      warn1:"Barcha qopqoq va folgani olib tashlang", warn2:"Stakan mikroto'lqin uchun mosligini tekshiring",
+      modalHint:"Bu ekranni xodimga ko'rsating",
+      prev:"Oldingi bosqich", next:"Keyingi bosqich", dot1:"1-bosqich", dot2:"2-bosqich", dot3:"3-bosqich",
+      searchPh:"Tilni qidirish", noRes:"Mos til topilmadi"
+    },
+    "kk": {
+      dish:"Булдак туна майо ризотто", spicy:"Ащы", time5:"5 минут", mwok:"Микротолқынды пешке болады",
+      sec1:"1. Мына 3 затты алыңыз",
+      item1:"Булдак үлкен стақан кеспесі", item1kr:"불닭볶음면 큰컵",
+      item2:"Туна майонезді үшбұрыш кимбап", item2kr:"참치마요 삼각김밥",
+      item3:"Моцарелла / Ірімшік таяқшасы", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Болжалды жиынтық", estPrice:"Шамамен ₩5,000", estNote:"Баға дүкенге қарай әртүрлі",
+      showStaff:"Қызметкерге көрсету",
+      sec2:"2. 3 қадамдық рецепт", pill1:"Дайындық", pill2:"Микротолқын", pill3:"Ірімшік",
+      s1cap:"Кеспені ұсақтап, кимбап пен соусты салып, ыстық суды 50% сызығына дейін құйыңыз.",
+      s2cap:"Қақпақсыз микротолқынды пеште 3 минут.",
+      s3cap:"Ірімшік қосып, тағы 2 минут қыздырыңыз. Дайын!",
+      s1_hot:"Ыстық су", s1_lid:"Қақпағын алу", s1_crush:"Кеспені ұсақтау", s1_kimbap:"Кимбап + соус",
+      s3_cheese:"Ірімшік қосу", s3_done:"Дайын", noLid:"ҚАҚПАҚСЫЗ",
+      warn1:"Барлық қақпақ пен фольганы алыңыз", warn2:"Стақанның микротолқынға жарамдылығын тексеріңіз",
+      modalHint:"Осы экранды қызметкерге көрсетіңіз",
+      prev:"Алдыңғы қадам", next:"Келесі қадам", dot1:"1-қадам", dot2:"2-қадам", dot3:"3-қадам",
+      searchPh:"Тіл іздеу", noRes:"Сәйкес тіл жоқ"
+    },
+    "ru": {
+      dish:"Ризотто Булдак с тунцом и майонезом", spicy:"Остро", time5:"5 минут", mwok:"Можно в микроволновке",
+      sec1:"1. Возьмите эти 3",
+      item1:"Лапша Булдак, большой стакан", item1kr:"불닭볶음면 큰컵",
+      item2:"Треугольный кимбап с тунцом и майонезом", item2kr:"참치마요 삼각김밥",
+      item3:"Моцарелла / стринг-чиз", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Примерная сумма", estPrice:"≈ ₩5,000", estNote:"Цены зависят от магазина",
+      showStaff:"Показать сотруднику",
+      sec2:"2. Рецепт в 3 шага", pill1:"Подготовка", pill2:"Микроволновка", pill3:"Сыр",
+      s1cap:"Разомните лапшу, положите кимбап и соус, залейте кипятком до линии 50%.",
+      s2cap:"Без крышки в микроволновке 3 минуты.",
+      s3cap:"Добавьте сыр, готовьте ещё 2 минуты. Готово!",
+      s1_hot:"Кипяток", s1_lid:"Снять крышку", s1_crush:"Размять лапшу", s1_kimbap:"Кимбап + соус",
+      s3_cheese:"Добавить сыр", s3_done:"Готово", noLid:"БЕЗ КРЫШКИ",
+      warn1:"Снимите ВСЮ крышку и фольгу", warn2:"Проверьте: стакан для микроволновки",
+      modalHint:"Покажите этот экран сотруднику",
+      prev:"Предыдущий шаг", next:"Следующий шаг", dot1:"Шаг 1", dot2:"Шаг 2", dot3:"Шаг 3",
+      searchPh:"Поиск языка", noRes:"Ничего не найдено"
+    },
+    "fr": {
+      dish:"Risotto Buldak thon-mayonnaise", spicy:"Épicé", time5:"5 min", mwok:"Micro-ondes OK",
+      sec1:"1. Prenez ces 3",
+      item1:"Nouilles Buldak grand pot", item1kr:"불닭볶음면 큰컵",
+      item2:"Kimbap triangle thon-mayonnaise", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Fromage en ficelle", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Total estimé", estPrice:"env. ₩5,000", estNote:"Prix variables selon le magasin",
+      showStaff:"Montrer au personnel",
+      sec2:"2. Recette en 3 étapes", pill1:"Préparer", pill2:"Micro-ondes", pill3:"Fromage",
+      s1cap:"Émiettez les nouilles, ajoutez kimbap et sauce, versez de l'eau chaude jusqu'à la ligne 50 %.",
+      s2cap:"Micro-ondes 3 minutes — sans couvercle.",
+      s3cap:"Ajoutez le fromage, micro-ondes 2 minutes de plus. Terminé !",
+      s1_hot:"Eau chaude", s1_lid:"Ôter le couvercle", s1_crush:"Émietter les nouilles", s1_kimbap:"Kimbap + sauce",
+      s3_cheese:"Ajouter le fromage", s3_done:"Terminé", noLid:"SANS COUVERCLE",
+      warn1:"Retirez TOUT couvercle et aluminium", warn2:"Vérifiez que le pot va au micro-ondes",
+      modalHint:"Montrez cet écran à un employé",
+      prev:"Étape précédente", next:"Étape suivante", dot1:"Étape 1", dot2:"Étape 2", dot3:"Étape 3",
+      searchPh:"Rechercher une langue", noRes:"Aucun résultat"
+    },
+    "de": {
+      dish:"Buldak-Thunfisch-Mayo-Risotto", spicy:"Scharf", time5:"5 Min.", mwok:"Mikrowelle OK",
+      sec1:"1. Diese 3 nehmen",
+      item1:"Buldak Bechernudeln (groß)", item1kr:"불닭볶음면 큰컵",
+      item2:"Thunfisch-Mayo-Dreieckskimbap", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Stangenkäse", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Geschätzter Gesamtpreis", estPrice:"ca. ₩5,000", estNote:"Preise je nach Filiale unterschiedlich",
+      showStaff:"Personal zeigen",
+      sec2:"2. Zubereitung in 3 Schritten", pill1:"Vorbereiten", pill2:"Mikrowelle", pill3:"Käse",
+      s1cap:"Nudeln zerdrücken, Kimbap & Soße dazugeben, heißes Wasser bis zur 50%-Linie gießen.",
+      s2cap:"3 Minuten in die Mikrowelle — ohne Deckel.",
+      s3cap:"Käse dazugeben, 2 Minuten weiter erhitzen. Fertig!",
+      s1_hot:"Heißes Wasser", s1_lid:"Deckel ab", s1_crush:"Nudeln zerdrücken", s1_kimbap:"Kimbap + Soße",
+      s3_cheese:"Käse hinzufügen", s3_done:"Fertig", noLid:"OHNE DECKEL",
+      warn1:"ALLE Deckel & Folie entfernen", warn2:"Becher mikrowellengeeignet prüfen",
+      modalHint:"Zeigen Sie diesen Bildschirm dem Personal",
+      prev:"Vorheriger Schritt", next:"Nächster Schritt", dot1:"Schritt 1", dot2:"Schritt 2", dot3:"Schritt 3",
+      searchPh:"Sprache suchen", noRes:"Keine Treffer"
+    },
+    "es": {
+      dish:"Risotto Buldak de atún con mayonesa", spicy:"Picante", time5:"5 min", mwok:"Apto para microondas",
+      sec1:"1. Coge estos 3",
+      item1:"Fideos Buldak vaso grande", item1kr:"불닭볶음면 큰컵",
+      item2:"Kimbap triangular de atún con mayonesa", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Queso en tiras", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Total aproximado", estPrice:"~₩5,000", estNote:"Los precios varían por tienda",
+      showStaff:"Mostrar al dependiente",
+      sec2:"2. Receta en 3 pasos", pill1:"Preparar", pill2:"Microondas", pill3:"Queso",
+      s1cap:"Rompe los fideos, añade el kimbap y la salsa, vierte agua caliente hasta la línea del 50%.",
+      s2cap:"Microondas 3 minutos — sin tapa.",
+      s3cap:"Añade el queso, microondas 2 minutos más. ¡Listo!",
+      s1_hot:"Agua caliente", s1_lid:"Sin tapa", s1_crush:"Romper fideos", s1_kimbap:"Kimbap + salsa",
+      s3_cheese:"Añadir queso", s3_done:"Listo", noLid:"SIN TAPA",
+      warn1:"Quita TODA la tapa y el aluminio", warn2:"Comprueba que el vaso sea apto para microondas",
+      modalHint:"Muestra esta pantalla a un empleado",
+      prev:"Paso anterior", next:"Paso siguiente", dot1:"Paso 1", dot2:"Paso 2", dot3:"Paso 3",
+      searchPh:"Buscar idioma", noRes:"Sin resultados"
+    },
+    "it": {
+      dish:"Risotto Buldak tonno e maionese", spicy:"Piccante", time5:"5 min", mwok:"Microonde OK",
+      sec1:"1. Prendi questi 3",
+      item1:"Buldak Cup Noodles grande", item1kr:"불닭볶음면 큰컵",
+      item2:"Kimbap triangolare tonno e maionese", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Formaggio a corda", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Totale stimato", estPrice:"~₩5,000", estNote:"Prezzi variabili per negozio",
+      showStaff:"Mostra al personale",
+      sec2:"2. Ricetta in 3 passi", pill1:"Prepara", pill2:"Microonde", pill3:"Formaggio",
+      s1cap:"Sbriciola i noodles, aggiungi kimbap e salsa, versa acqua calda fino alla linea 50%.",
+      s2cap:"Microonde 3 minuti — senza coperchio.",
+      s3cap:"Aggiungi il formaggio, microonde 2 minuti. Fatto!",
+      s1_hot:"Acqua calda", s1_lid:"Togli coperchio", s1_crush:"Sbriciola noodles", s1_kimbap:"Kimbap + salsa",
+      s3_cheese:"Aggiungi formaggio", s3_done:"Fatto", noLid:"SENZA COPERCHIO",
+      warn1:"Togli TUTTO il coperchio e l'alluminio", warn2:"Controlla che la tazza vada in microonde",
+      modalHint:"Mostra questa schermata a un dipendente",
+      prev:"Passo precedente", next:"Passo successivo", dot1:"Passo 1", dot2:"Passo 2", dot3:"Passo 3",
+      searchPh:"Cerca lingua", noRes:"Nessun risultato"
+    },
+    "nl": {
+      dish:"Buldak tonijn-mayo risotto", spicy:"Pittig", time5:"5 min", mwok:"Magnetron OK",
+      sec1:"1. Pak deze 3",
+      item1:"Buldak cupnoedels (groot)", item1kr:"불닭볶음면 큰컵",
+      item2:"Tonijn-mayo driehoekige kimbap", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Draadkaas", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Geschat totaal", estPrice:"ca. ₩5,000", estNote:"Prijs verschilt per winkel",
+      showStaff:"Toon aan medewerker",
+      sec2:"2. Recept in 3 stappen", pill1:"Voorbereiden", pill2:"Magnetron", pill3:"Kaas",
+      s1cap:"Breek de noedels, doe kimbap en saus erbij, giet heet water tot de 50%-lijn.",
+      s2cap:"3 minuten in de magnetron — zonder deksel.",
+      s3cap:"Doe er kaas bij, nog 2 minuten in de magnetron. Klaar!",
+      s1_hot:"Heet water", s1_lid:"Deksel eraf", s1_crush:"Noedels breken", s1_kimbap:"Kimbap + saus",
+      s3_cheese:"Kaas toevoegen", s3_done:"Klaar", noLid:"ZONDER DEKSEL",
+      warn1:"Verwijder ALLE deksel en folie", warn2:"Check of de beker magnetronbestendig is",
+      modalHint:"Laat dit scherm aan een medewerker zien",
+      prev:"Vorige stap", next:"Volgende stap", dot1:"Stap 1", dot2:"Stap 2", dot3:"Stap 3",
+      searchPh:"Taal zoeken", noRes:"Geen resultaat"
+    },
+    "pl": {
+      dish:"Risotto Buldak z tuńczykiem i majonezem", spicy:"Ostre", time5:"5 min", mwok:"Można do mikrofali",
+      sec1:"1. Weź te 3",
+      item1:"Buldak makaron w kubku (duży)", item1kr:"불닭볶음면 큰컵",
+      item2:"Trójkątny kimbap z tuńczykiem i majonezem", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / Ser typu string", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Szacunkowa suma", estPrice:"~₩5,000", estNote:"Ceny mogą się różnić w zależności od sklepu",
+      showStaff:"Pokaż obsłudze",
+      sec2:"2. Przepis w 3 krokach", pill1:"Przygotowanie", pill2:"Mikrofalówka", pill3:"Ser",
+      s1cap:"Pokrusz makaron, dodaj kimbap i sos, zalej gorącą wodą do linii 50%.",
+      s2cap:"Mikrofala 3 minuty — bez pokrywki.",
+      s3cap:"Dodaj ser, podgrzewaj jeszcze 2 minuty. Gotowe!",
+      s1_hot:"Gorąca woda", s1_lid:"Zdejmij pokrywkę", s1_crush:"Pokrusz makaron", s1_kimbap:"Kimbap + sos",
+      s3_cheese:"Dodaj ser", s3_done:"Gotowe", noLid:"BEZ POKRYWKI",
+      warn1:"Zdejmij CAŁĄ pokrywkę i folię", warn2:"Sprawdź, czy kubek nadaje się do mikrofali",
+      modalHint:"Pokaż ten ekran obsłudze",
+      prev:"Poprzedni krok", next:"Następny krok", dot1:"Krok 1", dot2:"Krok 2", dot3:"Krok 3",
+      searchPh:"Szukaj języka", noRes:"Brak wyników"
+    },
+    "tr": {
+      dish:"Buldak ton balıklı mayonezli risotto", spicy:"Acı", time5:"5 dk", mwok:"Mikrodalga OK",
+      sec1:"1. Bu 3'ünü al",
+      item1:"Buldak büyük bardak noodle", item1kr:"불닭볶음면 큰컵",
+      item2:"Ton balıklı mayonezli üçgen kimbap", item2kr:"참치마요 삼각김밥",
+      item3:"Mozzarella / İp peynir", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"Tahmini toplam", estPrice:"~₩5,000", estNote:"Fiyatlar mağazaya göre değişir",
+      showStaff:"Personele göster",
+      sec2:"2. 3 Adımda Tarif", pill1:"Hazırlık", pill2:"Mikrodalga", pill3:"Peynir",
+      s1cap:"Noodle'ı kır, kimbap ve sosu ekle, sıcak suyu %50 çizgisine kadar dök.",
+      s2cap:"Kapağı olmadan mikrodalgada 3 dakika.",
+      s3cap:"Peyniri ekle, 2 dakika daha mikrodalgala. Hazır!",
+      s1_hot:"Sıcak su", s1_lid:"Kapağı aç", s1_crush:"Noodle'ı kır", s1_kimbap:"Kimbap + sos",
+      s3_cheese:"Peynir ekle", s3_done:"Hazır", noLid:"KAPAK YOK",
+      warn1:"TÜM kapağı ve folyoyu çıkar", warn2:"Bardağın mikrodalgaya uygun olduğunu kontrol et",
+      modalHint:"Bu ekranı bir personele gösterin",
+      prev:"Önceki adım", next:"Sonraki adım", dot1:"Adım 1", dot2:"Adım 2", dot3:"Adım 3",
+      searchPh:"Dil ara", noRes:"Sonuç yok"
+    },
+    "ar": {
+      dish:"ريزوتو بولداك بالتونة والمايونيز", spicy:"حار", time5:"5 دقائق", mwok:"مناسب للمايكروويف",
+      sec1:"1. خذ هذه الثلاثة",
+      item1:"نودلز بولداك كوب كبير", item1kr:"불닭볶음면 큰컵",
+      item2:"كيمباب مثلث بالتونة والمايونيز", item2kr:"참치마요 삼각김밥",
+      item3:"موزاريلا / جبنة خيطية", item3kr:"모짜렐라 / 스트링치즈",
+      estLabel:"المجموع التقديري", estPrice:"حوالي ₩5,000", estNote:"الأسعار تختلف حسب الفرع",
+      showStaff:"أظهر للموظف",
+      sec2:"2. وصفة من 3 خطوات", pill1:"التحضير", pill2:"المايكروويف", pill3:"الجبنة",
+      s1cap:"فتّت النودلز، أضف الكيمباب والصلصة، ثم اسكب الماء الساخن حتى خط 50%.",
+      s2cap:"في المايكروويف 3 دقائق — بدون غطاء.",
+      s3cap:"أضف الجبنة، ثم 2 دقيقة أخرى في المايكروويف. جاهز!",
+      s1_hot:"ماء ساخن", s1_lid:"أزل الغطاء", s1_crush:"فتّت النودلز", s1_kimbap:"كيمباب + صلصة",
+      s3_cheese:"أضف الجبنة", s3_done:"جاهز", noLid:"بدون غطاء",
+      warn1:"أزل الغطاء ورقائق الألمنيوم كليًا", warn2:"تأكد أن الكوب مناسب للمايكروويف",
+      modalHint:"اعرض هذه الشاشة على أحد الموظفين",
+      prev:"الخطوة السابقة", next:"الخطوة التالية", dot1:"الخطوة 1", dot2:"الخطوة 2", dot3:"الخطوة 3",
+      searchPh:"ابحث عن لغة", noRes:"لا توجد نتائج"
     }
   };
 
-  var SHORT = {"en":"EN","ja":"JA","zh-CN":"简中","zh-TW":"繁中","vi":"VI","ko":"KO"};
-  var VALID = ["en","ja","zh-CN","zh-TW","vi","ko"];
+  var LANGS = [
+    {code:"en", short:"EN", flag:"🇺🇸", native:"English", search:"english en"},
+    {code:"ko", short:"KO", flag:"🇰🇷", native:"한국어", search:"korean korea 한국어 ko"},
+    {code:"zh-CN", short:"简中", flag:"🇨🇳", native:"简体中文", search:"chinese simplified mandarin china 简体中文 zh-cn"},
+    {code:"ja", short:"JA", flag:"🇯🇵", native:"日本語", search:"japanese 日本語 ja"},
+    {code:"zh-TW", short:"繁中", flag:"🇹🇼", native:"繁體中文", search:"chinese traditional taiwan hong kong macau 繁體中文 zh-tw"},
+    {code:"tl", short:"FIL", flag:"🇵🇭", native:"Filipino", search:"filipino tagalog philippines tl fil"},
+    {code:"vi", short:"VI", flag:"🇻🇳", native:"Tiếng Việt", search:"vietnamese vietnam tiếng việt vi"},
+    {code:"id", short:"ID", flag:"🇮🇩", native:"Bahasa Indonesia", search:"indonesian indonesia bahasa id"},
+    {code:"th", short:"TH", flag:"🇹🇭", native:"ไทย", search:"thai thailand ไทย th"},
+    {code:"ms", short:"MS", flag:"🇲🇾", native:"Bahasa Melayu", search:"malay malaysia bahasa melayu ms"},
+    {code:"ru", short:"RU", flag:"🇷🇺", native:"Русский", search:"russian русский ru"},
+    {code:"hi", short:"HI", flag:"🇮🇳", native:"हिन्दी", search:"hindi india हिन्दी hi"},
+    {code:"fr", short:"FR", flag:"🇫🇷", native:"Français", search:"french français fr"},
+    {code:"de", short:"DE", flag:"🇩🇪", native:"Deutsch", search:"german deutsch de"},
+    {code:"mn", short:"MN", flag:"🇲🇳", native:"Монгол", search:"mongolian mongol монгол mn"},
+    {code:"my", short:"MY", flag:"🇲🇲", native:"မြန်မာ", search:"burmese myanmar မြန်မာ my"},
+    {code:"es", short:"ES", flag:"🇪🇸", native:"Español", search:"spanish español es"},
+    {code:"it", short:"IT", flag:"🇮🇹", native:"Italiano", search:"italian italiano it"},
+    {code:"uz", short:"UZ", flag:"🇺🇿", native:"Oʻzbekcha", search:"uzbek uzbekistan oʻzbekcha o'zbekcha uz"},
+    {code:"kk", short:"KK", flag:"🇰🇿", native:"Қазақша", search:"kazakh kazakhstan қазақша kk"},
+    {code:"nl", short:"NL", flag:"🇳🇱", native:"Nederlands", search:"dutch netherlands nederlands nl"},
+    {code:"tr", short:"TR", flag:"🇹🇷", native:"Türkçe", search:"turkish türkiye türkçe tr"},
+    {code:"pl", short:"PL", flag:"🇵🇱", native:"Polski", search:"polish poland polski pl"},
+    {code:"km", short:"KM", flag:"🇰🇭", native:"ខ្មែរ", search:"khmer cambodia ខ្មែរ km"},
+    {code:"ar", short:"AR", flag:"🇸🇦", native:"العربية", search:"arabic العربية ar"}
+  ];
+  var VALID = [];
+  var SHORT = {};
+  for(var li=0; li<LANGS.length; li++){ VALID.push(LANGS[li].code); SHORT[LANGS[li].code] = LANGS[li].short; }
   var ITEMS = ["noodle","kimbap","cheese"];
   var current = "en";
+
+  function matchLocale(raw){
+    if(!raw) return null;
+    var s = String(raw).trim().toLowerCase().replace(/_/g, "-");
+    if(!s) return null;
+    if(s.indexOf("zh") === 0){
+      return /(tw|hk|mo|hant)/.test(s) ? "zh-TW" : "zh-CN";
+    }
+    if(s === "fil" || s.indexOf("fil-") === 0 || s === "tl" || s.indexOf("tl-") === 0) return "tl";
+    if(s === "in" || s.indexOf("in-") === 0) return "id";
+    if(s === "iw" || s.indexOf("iw-") === 0) return null;
+    for(var i=0;i<VALID.length;i++){
+      if(VALID[i].toLowerCase() === s) return VALID[i];
+    }
+    var base = s.split("-")[0];
+    for(var j=0;j<VALID.length;j++){
+      if(VALID[j].toLowerCase() === base) return VALID[j];
+    }
+    return null;
+  }
 
   function guessFromNavigator(){
     var list = [];
@@ -991,25 +1439,17 @@
       }
     }catch(e){}
     for(var j=0;j<list.length;j++){
-      var l = String(list[j]).toLowerCase();
-      if(l.indexOf("zh") === 0){
-        return /(tw|hk|mo|hant)/.test(l) ? "zh-TW" : "zh-CN";
-      }
-      if(l.indexOf("ja") === 0) return "ja";
-      if(l.indexOf("vi") === 0) return "vi";
-      if(l.indexOf("ko") === 0) return "ko";
-      if(l.indexOf("en") === 0) return "en";
+      var hit = matchLocale(list[j]);
+      if(hit) return hit;
     }
     return "en";
   }
 
   function normalizeCode(raw){
     if(!raw) return null;
-    var s = String(raw).trim().toLowerCase();
-    var map = {"en":"en","ja":"ja","zh-cn":"zh-CN","zh-tw":"zh-TW","vi":"vi","ko":"ko"};
+    var s = String(raw).trim().toLowerCase().replace(/_/g, "-");
     if(s === "auto") return "auto";
-    if(map[s]) return map[s];
-    return null;
+    return matchLocale(s);
   }
 
   function detectInitialLang(){
@@ -1020,15 +1460,15 @@
       q = params.get("lang");
     }catch(e){}
     if(!q){
-      try{ h = (window.location.hash || "").replace(/^#\/?/, ""); }catch(e){}
+      try{
+        h = (window.location.hash || "").replace(/^#\/?/, "");
+        if(h && h.indexOf("=") !== -1) h = h.split("=").pop();
+      }catch(e){}
     }
     var fromUrl = normalizeCode(q || h);
     if(fromUrl && fromUrl !== "auto") return fromUrl;
     if(fromUrl === "auto") return guessFromNavigator();
-    try{
-      var saved = sessionStorage.getItem("buldak.lang");
-      if(saved && VALID.indexOf(saved) !== -1) return saved;
-    }catch(e){}
+    // Fresh load without ?lang=...: always trust the device language, never a stale saved value.
     return guessFromNavigator();
   }
 
@@ -1037,7 +1477,9 @@
   var langMenu = document.getElementById("langMenu");
   var langBackdrop = document.getElementById("langBackdrop");
   var langCode = document.getElementById("langCode");
-  var langOpts = Array.prototype.slice.call(document.querySelectorAll(".lang-opt"));
+  var langList = document.getElementById("langList");
+  var langSearch = document.getElementById("langSearch");
+  var langEmpty = document.getElementById("langEmpty");
   var counter = document.getElementById("counter");
   var staffBtn = document.getElementById("staffBtn");
   var staffModal = document.getElementById("staffModal");
@@ -1049,12 +1491,99 @@
   var prevBtn = document.getElementById("prevBtn");
   var nextBtn = document.getElementById("nextBtn");
 
+  // ---------- Language menu (built from LANGS) ----------
+  var langOpts = [];
+  (function buildLangOptions(){
+    for(var i=0;i<LANGS.length;i++){
+      (function(l){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "lang-opt";
+        b.setAttribute("role", "option");
+        b.setAttribute("data-lang", l.code);
+        b.setAttribute("aria-selected", "false");
+        b.setAttribute("data-search", (l.search + " " + l.code + " " + l.native).toLowerCase());
+        var flag = document.createElement("span");
+        flag.className = "flag";
+        flag.textContent = l.flag;
+        var name = document.createElement("span");
+        name.className = "lname";
+        name.textContent = l.native;
+        name.lang = l.code;
+        name.dir = (l.code === "ar") ? "rtl" : "ltr";
+        var tick = document.createElement("span");
+        tick.className = "tick";
+        tick.textContent = "✓";
+        b.appendChild(flag);
+        b.appendChild(name);
+        b.appendChild(tick);
+        b.addEventListener("click", function(){
+          applyLang(l.code);
+          closeMenu();
+        });
+        langList.appendChild(b);
+        langOpts.push(b);
+      })(LANGS[i]);
+    }
+  })();
+
+  function filterLangs(){
+    var q = "";
+    try{ q = (langSearch.value || "").trim().toLowerCase(); }catch(e){}
+    var shown = 0;
+    for(var i=0;i<langOpts.length;i++){
+      var hay = langOpts[i].getAttribute("data-search") || "";
+      var ok = !q || hay.indexOf(q) !== -1;
+      langOpts[i].hidden = !ok;
+      if(ok) shown++;
+    }
+    langEmpty.hidden = shown !== 0;
+    langList.hidden = shown === 0;
+  }
+
+  // ---------- SVG label fitting ----------
+  var svgLabels = Array.prototype.slice.call(document.querySelectorAll("svg text[data-i18n]"));
+  for(var si=0; si<svgLabels.length; si++){
+    svgLabels[si].setAttribute("data-base-fs", svgLabels[si].getAttribute("font-size") || "12");
+  }
+  function fitSvgLabels(){
+    for(var i=0;i<svgLabels.length;i++){
+      var el = svgLabels[i];
+      var base = parseFloat(el.getAttribute("data-base-fs")) || 12;
+      var maxw = parseFloat(el.getAttribute("data-maxw")) || 0;
+      el.setAttribute("font-size", base);
+      if(!maxw) continue;
+      var len = 0;
+      try{ len = el.getComputedTextLength(); }catch(e){ len = 0; }
+      if(len > maxw){
+        var fs = Math.max(7, base * maxw / len);
+        el.setAttribute("font-size", fs.toFixed(1));
+      }
+    }
+  }
+
+  // ---------- Step pill fitting ----------
+  function fitPills(){
+    for(var i=0;i<pills.length;i++){
+      var pill = pills[i];
+      var fs = 13;
+      pill.style.fontSize = "";
+      var guard = 0;
+      while(pill.scrollWidth > pill.clientWidth + 0.5 && fs > 9 && guard < 20){
+        fs -= 0.5;
+        pill.style.fontSize = fs + "px";
+        guard++;
+      }
+    }
+  }
+
   // ---------- Language ----------
-  function applyLang(code, persist){
+  function applyLang(code){
     if(VALID.indexOf(code) === -1) code = "en";
     current = code;
     var dict = I18N[code];
     document.documentElement.lang = code;
+    document.documentElement.dir = (code === "ar") ? "rtl" : "ltr";
     var nodes = document.querySelectorAll("[data-i18n]");
     for(var i=0;i<nodes.length;i++){
       var el = nodes[i];
@@ -1070,15 +1599,20 @@
     dots[0].setAttribute("aria-label", dict.dot1);
     dots[1].setAttribute("aria-label", dict.dot2);
     dots[2].setAttribute("aria-label", dict.dot3);
-    if(persist){
-      try{ sessionStorage.setItem("buldak.lang", code); }catch(e){}
-    }
+    langSearch.setAttribute("placeholder", dict.searchPh);
+    langSearch.setAttribute("aria-label", dict.searchPh);
+    langEmpty.textContent = dict.noRes;
+    fitSvgLabels();
+    fitPills();
   }
 
   function openMenu(){
     langMenu.hidden = false;
     langBackdrop.hidden = false;
     langBtn.setAttribute("aria-expanded", "true");
+    langSearch.value = "";
+    filterLangs();
+    try{ langList.scrollTop = 0; }catch(e){}
   }
   function closeMenu(){
     langMenu.hidden = true;
@@ -1089,12 +1623,15 @@
     if(langMenu.hidden) openMenu(); else closeMenu();
   });
   langBackdrop.addEventListener("click", closeMenu);
-  for(var oi=0;oi<langOpts.length;oi++){
-    langOpts[oi].addEventListener("click", function(){
-      applyLang(this.getAttribute("data-lang"), true);
-      closeMenu();
-    });
-  }
+  langSearch.addEventListener("input", filterLangs);
+  langSearch.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter"){
+      ev.preventDefault();
+      for(var i=0;i<langOpts.length;i++){
+        if(!langOpts[i].hidden){ langOpts[i].click(); break; }
+      }
+    }
+  });
   document.addEventListener("keydown", function(ev){
     if(ev.key === "Escape"){
       if(!langMenu.hidden) closeMenu();
@@ -1240,7 +1777,7 @@
   nextBtn.addEventListener("click", function(){ goTo(cur + 1, true); });
 
   // ---------- Init ----------
-  applyLang(detectInitialLang(), false);
+  applyLang(detectInitialLang());
   renderChecklist();
   setStep(0);
 })();
